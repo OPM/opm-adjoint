@@ -23,9 +23,12 @@
 #include <opm/adjoint/transposeMatrix.hpp>
 
 #define BOOST_TEST_MODULE TransposeMatrixTest
+#define BOOST_TEST_NO_MAIN
 #include <boost/test/unit_test.hpp>
 
 #include <opm/simulators/linalg/matrixblock.hh>
+
+#include <dune/common/parallel/mpihelper.hh>
 
 #include <dune/common/fmatrix.hh>
 #include <dune/common/fvector.hh>
@@ -191,3 +194,16 @@ BOOST_AUTO_TEST_CASE(SolveTransposed)
     BOOST_CHECK_SMALL(norm, 1e-10);
 }
 #endif
+
+bool init_unit_test_func()
+{
+    return true;
+}
+
+int main(int argc, char** argv)
+{
+    // AdjointLinearSolver uses the parallel communication object, which
+    // requires MPI to be initialized.
+    Dune::MPIHelper::instance(argc, argv);
+    return boost::unit_test::unit_test_main(&init_unit_test_func, argc, argv);
+}
